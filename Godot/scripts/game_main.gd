@@ -11,7 +11,7 @@ const REASONS := {
 	"claimed": "Today's basket is already in",
 	"price": "The market moved. Try again",
 	"departed": "The barge has sailed", "hold-full": "That crate is already full",
-	"stars": "Not enough stars", "not-running": "Nothing to finish",
+	"stars": "Not enough Coins", "not-running": "Nothing to finish",
 }
 var host: WorldHost
 var game: WorldGame

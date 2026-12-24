@@ -1,6 +1,6 @@
 # Tuvlo World
 
-A cozy homestead game for iPhone and iPad: build places, grow and make goods with short timers, and sell them at the market. Everyone can play it as a standalone game. It also runs as the World inside the Tuvlo family app.
+A cozy homestead game for iPhone and iPad: build places, grow and make goods with short timers, and sell them for Cash at the market. Coins can finish a timer. Everyone can play it as a standalone game. It also runs as the World inside the Tuvlo family app.
 
 Owner decision (2026-11-04): **all-Godot game, thin Swift shell.** Godot holds the world, the rules and every game menu. Native code only provides purchases, saves and launch through a small host interface. The same game later plugs into Tuvlo, which answers the same interface with its own Coins, Stars, missions and receipts.
 

@@ -344,7 +344,7 @@ func _apply(type: String, r: Dictionary, at: float) -> String:
 				"orchard": orchard_grow = at - orchard_watered
 				_: jobs[target].seconds = at - jobs[target].started
 			stars_spent += price
-			notice = "Finished with stars"
+			notice = "Finished with Coins"
 		"swap":
 			var a := find(str(r.get("a", "")))
 			var b := find(str(r.get("b", "")))

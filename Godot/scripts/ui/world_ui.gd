@@ -577,7 +577,7 @@ func setup(owner_main) -> void:
 		var path := "res://assets/ui/places/%s.png" % kind
 		if ResourceLoader.exists(path): icons[kind] = load(path)
 	icons["west"] = load("res://assets/ui/places/land_west.png")
-	for name in ["coin", "star", "hammer", "more", "seedling", "build"]: icons[name] = load("res://assets/ui/nav/%s.png" % name)
+	for name in ["cash", "coin", "star", "hammer", "more", "seedling", "build"]: icons[name] = load("res://assets/ui/nav/%s.png" % name)
 	root = Control.new()
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1178,7 +1178,7 @@ func _dock_button(icon_name: String, caption: String, action: Callable) -> Butto
 	return button
 
 func _build_hud() -> void:
-	# One wallet capsule at the top: level medal, then coins.
+	# One wallet capsule at the top: level, Cash, and Coins.
 	var wallet := PanelContainer.new()
 	var wallet_box := glass(30)
 	wallet_box.content_margin_left = 6 * s; wallet_box.content_margin_right = 20 * s
@@ -1196,24 +1196,25 @@ func _build_hud() -> void:
 	divider.custom_minimum_size = Vector2(maxf(1, 1.5 * s), 28 * s)
 	divider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	top.add_child(divider)
-	var coin := _icon(icons["coin"], 32)
-	coin.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	top.add_child(coin)
-	coin_pill = coin
+	var cash := _icon(icons["cash"], 32)
+	cash.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	cash.tooltip_text = "Cash"
+	top.add_child(cash)
+	coin_pill = cash
 	coins_label = _number(26)
 	coins_label.custom_minimum_size = Vector2(36, 0) * s
 	top.add_child(coins_label)
-	# Stars: the purse that finishes timers at once.
+	# Coins finish timers at once.
 	var star_divider := ColorRect.new()
 	star_divider.color = Color(1, 1, 1, 0.14)
 	star_divider.custom_minimum_size = Vector2(maxf(1, 1.5 * s), 28 * s)
 	star_divider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	top.add_child(star_divider)
-	var star := _icon(icons["star"], 30)
-	star.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	star.tooltip_text = "Stars"
-	top.add_child(star)
-	star_pill = star
+	var coin := _icon(icons["coin"], 30)
+	coin.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	coin.tooltip_text = "Coins"
+	top.add_child(coin)
+	star_pill = coin
 	stars_label = _number(26)
 	stars_label.custom_minimum_size = Vector2(28, 0) * s
 	top.add_child(stars_label)
@@ -1614,7 +1615,7 @@ func _goal() -> Array:
 	for i in st.fields.size(): stages.append(st.field_stage(i, now))
 	if 4 in stages: return ["wheat", "Harvest the wheat", func(): place_tapped(garden.id, ""), garden.id]
 	for order in st.open_orders():
-		if st.stock.get(order.good, 0) >= order.count: return ["coin", "Deliver %d %s" % [order.count, C.title(order.good).to_lower()], func(): open("more"), ""]
+		if st.stock.get(order.good, 0) >= order.count: return ["cash", "Deliver %d %s" % [order.count, C.title(order.good).to_lower()], func(): open("more"), ""]
 	if 0 in stages: return ["seed", "Plant wheat", func(): place_tapped(garden.id, ""), garden.id]
 	if 1 in stages: return ["water", "Water the field", func(): place_tapped(garden.id, ""), garden.id]
 	var level := game.host.progress()
@@ -2005,7 +2006,7 @@ func refresh() -> void:
 		var tier := reward_tier(coins - last_coins)
 		sfx("coins", _combo_pitch())
 		haptic(F.REWARD_HAPTIC[tier])
-		fly(icons["coin"], from, coin_pill, F.REWARD_COINS[tier])
+		fly(icons["cash"], from, coin_pill, F.REWARD_COINS[tier])
 		float_text("+%d" % (coins - last_coins), from + Vector2(0, -50 * s), GOLD, F.REWARD_FONT[tier])
 		if tier == 2:
 			var pill := coin_pill
@@ -2025,7 +2026,7 @@ func refresh() -> void:
 	var stars := game.state.stars()
 	roll(stars_label, stars)
 	if last_stars >= 0 and stars > last_stars:
-		fly(icons["star"], from, star_pill, mini(stars - last_stars, 5), 36)
+		fly(icons["coin"], from, star_pill, mini(stars - last_stars, 5), 36)
 		float_text("+%d" % (stars - last_stars), from + Vector2(0, -90 * s), GOLD, 28)
 	elif last_stars >= 0 and stars < last_stars:
 		bump(star_pill)
@@ -2471,9 +2472,9 @@ func _product_tab(product: Dictionary, selected: bool, busy: bool) -> Control:
 	facts.add_child(time_row)
 	var star_row := HBoxContainer.new()
 	star_row.add_theme_constant_override("separation", int(6 * s))
-	var star := _icon(icons["star"], 18)
-	star.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	star_row.add_child(star)
+	var coin := _icon(icons["coin"], 18)
+	coin.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	star_row.add_child(coin)
 	var star_label := Label.new()
 	star_label.add_theme_font_override("font", DISPLAY_SEMI)
 	star_label.add_theme_font_size_override("font_size", int(17 * s))
@@ -2654,7 +2655,7 @@ func _fill_place() -> void:
 		finish_row.alignment = BoxContainer.ALIGNMENT_CENTER
 		finish_row.add_theme_constant_override("separation", int(8 * s))
 		finish_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var finish_star := _icon(icons["star"], 26)
+		var finish_star := _icon(icons["coin"], 26)
 		finish_star.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		finish_row.add_child(finish_star)
 		finish_price = _number(22)
@@ -2744,7 +2745,7 @@ func _update_ring() -> void:
 		finish_price.text = str(price)
 		finish_button.disabled = price <= 0 or st.stars() < price or not _can_instant()
 		finish_button.modulate.a = 0.45 if finish_button.disabled else 1.0
-		finish_button.tooltip_text = "Not enough stars" if st.stars() < price else "Make it now with stars"
+		finish_button.tooltip_text = "Not enough Coins" if st.stars() < price else "Finish with Coins"
 
 func _instant_price() -> int:
 	var game: WorldGame = main.game
@@ -2772,7 +2773,7 @@ func _instant() -> void:
 	var game: WorldGame = main.game
 	var target := _target()
 	var price := _instant_price()
-	if game.state.stars() < price: show_toast("Not enough stars"); return
+	if game.state.stars() < price: show_toast("Not enough Coins"); return
 	var result := ""
 	var now := game.now()
 	match target:
@@ -2801,7 +2802,7 @@ func _spend_fx() -> void:
 	sfx("world_build_complete", 1.2)
 	haptic(F.HAPTIC_REWARD)
 	if reduce_motion or not is_instance_valid(ring): return
-	fly(icons["star"], star_pill.get_global_rect().get_center(), ring, 3, 34)
+	fly(icons["coin"], star_pill.get_global_rect().get_center(), ring, 3, 34)
 	var scene: Control = ring
 	get_tree().create_timer(F.FLY_TRAVEL_TIME).timeout.connect(func(): if is_instance_valid(scene): bump(scene, F.SLOT_PUNCH))
 
@@ -2967,7 +2968,7 @@ func _fill_build() -> void:
 		gap.custom_minimum_size = Vector2(12, 0) * s
 		head.add_child(gap)
 		head.add_child(_button("Cancel", func(): build_pick = ""; main.spot_preview({}); main.land_preview(""); _fill(), true, "", true))
-		var buy := _button("Build  %d" % spec.price, _confirm_build, game.host.wallet() >= int(spec.price), "coin")
+		var buy := _button("Build  %d" % spec.price, _confirm_build, game.host.wallet() >= int(spec.price), "cash")
 		buy.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		buy.custom_minimum_size = Vector2(160, 50) * s
 		head.add_child(buy)
@@ -3060,7 +3061,7 @@ func _build_tile(key: String, spec: Dictionary, blocker: String) -> Control:
 		"locked": tag.add_child(_icon(icons["star"], 18)); label.text = "Lv %d" % spec.gate; label.add_theme_color_override("font_color", MUTED)
 		"land": tag.add_child(_icon(icons["west"], 20)); label.text = ""
 		"full": label.text = "—"
-		_: tag.add_child(_icon(icons["coin"], 20)); label.text = str(spec.price); label.add_theme_color_override("font_color", GOLD if main.game.host.wallet() >= int(spec.price) else SHORT)
+		_: tag.add_child(_icon(icons["cash"], 20)); label.text = str(spec.price); label.add_theme_color_override("font_color", GOLD if main.game.host.wallet() >= int(spec.price) else SHORT)
 	tag.add_child(label)
 	column.add_child(tag)
 	button.add_child(column)
@@ -3184,7 +3185,7 @@ func _fill_barge() -> void:
 	var bonus := HBoxContainer.new()
 	bonus.alignment = BoxContainer.ALIGNMENT_END
 	bonus.add_theme_constant_override("separation", int(6 * s))
-	bonus.add_child(_icon(icons["coin"], 28))
+	bonus.add_child(_icon(icons["cash"], 28))
 	var bonus_label := _number(26)
 	bonus_label.text = "+%d" % info.bonus
 	bonus_label.add_theme_color_override("font_color", GOLD)
@@ -3263,7 +3264,7 @@ func _barge_crate(line: Dictionary, docked: bool) -> Control:
 	var each := HBoxContainer.new()
 	each.alignment = BoxContainer.ALIGNMENT_CENTER
 	each.add_theme_constant_override("separation", int(4 * s))
-	each.add_child(_icon(icons["coin"], 18))
+	each.add_child(_icon(icons["cash"], 18))
 	var price := Label.new()
 	price.text = "%d each" % line.price
 	price.add_theme_font_size_override("font_size", int(13 * s))
@@ -3502,7 +3503,7 @@ func _fill_more() -> void:
 		if market:
 			var sell: Button
 			var price := game.sell_price(good)
-			sell = _button("%d" % price, func(): fly_from = sell.get_global_rect().get_center(); _act(game.sell(good, 1)), true, "coin")
+			sell = _button("%d" % price, func(): fly_from = sell.get_global_rect().get_center(); _act(game.sell(good, 1)), true, "cash")
 			sell.tooltip_text = "Sell one" if price >= C.SELL_PRICE[good] else "Sell one (demand is recovering)"
 			sell.custom_minimum_size = Vector2(88, 46) * s
 			# How far demand has dipped, in a fixed-width slot so nothing shifts.
@@ -3608,7 +3609,7 @@ func _order_ticket(order: Dictionary) -> Control:
 		var at := ticket.get_global_rect().get_center()
 		fly_from = at
 		_act(game.deliver(order.slot))
-		if game.state.stock.get(order.good, 0) < have: sfx("celebrate"), ready, "coin")
+		if game.state.stock.get(order.good, 0) < have: sfx("celebrate"), ready, "cash")
 	deliver.custom_minimum_size = Vector2(0, 46) * s
 	if not ready:
 		# Not yet: a pressed-in paper slot with the reward in faded ink.

@@ -31,7 +31,7 @@ const HOUR_LINES := {
 ## Peak firsts, once per farm (they read the save, so they can't repeat).
 const FIRSTS := {
 	"harvest": {"eyebrow": "First harvest", "line": "The first wheat. The valley stirs."},
-	"sale": {"eyebrow": "First sale", "line": "Coins in hand. Word gets around."},
+	"sale": {"eyebrow": "First sale", "line": "Cash in hand. Word gets around."},
 }
 
 ## A place's first breath, when its building timer ends.
